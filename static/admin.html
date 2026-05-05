@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudentHelper Admin</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:       #31006E;
+      --primary-mid:   #5C1F9A;
+      --primary-light: #8B5DC8;
+      --primary-tint:  #F0E8FF;
+      --primary-pale:  #FAF7FF;
+      --primary-dark:  #1A0040;
+      --white:         #FFFFFF;
+      --bg:            #F5F2FB;
+      --border:        #E0D4F5;
+      --text:          #1A0A33;
+      --muted:         #6B5A8A;
+      --green:         #16A34A;
+      --green-bg:      #F0FDF4;
+      --error:         #B91C1C;
+      --error-bg:      #FEF2F2;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── Login ── */
+    #login-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 55%, var(--primary-mid) 100%);
+    }
+
+    .login-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 44px 40px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.3);
+      text-align: center;
+    }
+
+    .login-card h1 { font-size: 1.5rem; color: var(--primary); font-weight: 800; }
+    .login-card p  { font-size: .88rem; color: var(--muted); margin: 6px 0 28px; }
+
+    .login-card input[type=password] {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: .95rem;
+      background: var(--primary-pale);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .login-card input[type=password]:focus { border-color: var(--primary); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 24px;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background .2s;
+    }
+
+    .btn-primary:hover { background: var(--primary-mid); }
+
+    #login-error {
+      color: var(--error);
+      font-size: .85rem;
+      margin-top: 10px;
+    }
+
+    /* ── Dashboard layout ── */
+    #dashboard {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    .admin-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,.3);
+    }
+
+    .admin-header h1 { font-size: 1.15rem; font-weight: 800; }
+    .admin-header p  { font-size: .75rem; opacity: .7; margin-top: 2px; }
+
+    .header-right { display: flex; align-items: center; gap: 14px; }
+
+    .btn-export {
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.35);
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 18px;
+      font-size: .84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .2s;
+    }
+
+    .btn-export:hover { background: rgba(255,255,255,.28); }
+
+    .btn-logout {
+      background: none;
+      border: 1px solid rgba(255,255,255,.3);
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: .84rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .btn-logout:hover { background: rgba(255,255,255,.15); }
+
+    /* Main content */
+    .admin-body {
+      flex: 1;
+      padding: 28px;
+      max-width: 1300px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ── Stat cards ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+
+    .stat-card .label {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .stat-card .value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 6px;
+      line-height: 1;
+    }
+
+    /* ── Sections ── */
+    .section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+
+    .section-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .search-input {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: .88rem;
+      background: var(--primary-pale);
+      color: var(--text);
+      outline: none;
+      width: 220px;
+      transition: border-color .2s;
+    }
+
+    .search-input:focus { border-color: var(--primary); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+
+    thead th {
+      background: var(--primary-tint);
+      color: var(--primary);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 16px;
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--primary-pale); }
+    tbody td { padding: 10px 16px; vertical-align: top; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .badge-user      { background: var(--primary-tint); color: var(--primary); }
+    .badge-assistant { background: var(--green-bg);     color: var(--green); }
+
+    .msg-preview {
+      max-width: 420px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .ts    { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+    .email { color: var(--muted); font-size: .82rem; }
+
+    select.search-input { cursor: pointer; }
+
+    .table-msg {
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .admin-body { padding: 16px; }
+      .admin-header { padding: 12px 16px; }
+      .search-input { width: 100%; }
+      .section-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <h1 class="app-name">StudentHelper</h1>
+    <p>Admin — enter password to continue</p>
+    <input type="password" id="pwd-input" placeholder="Password" autocomplete="current-password"/>
+    <button class="btn-primary" onclick="doLogin()">Sign In</button>
+    <div id="login-error" class="hidden"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ DASHBOARD ═══════════════════ -->
+<div id="dashboard" class="hidden">
+
+  <header class="admin-header">
+    <div>
+      <h1><span class="app-name">StudentHelper</span> Admin</h1>
+      <p><span class="institution-name">Your Institution</span> · Student Activity Dashboard</p>
+    </div>
+    <div class="header-right">
+      <a href="/admin/export/csv" class="btn-export">⬇ Export CSV</a>
+      <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="admin-body">
+
+    <!-- Overview cards -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="label">Total Students</div>
+        <div class="value" id="stat-students">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Messages Today</div>
+        <div class="value" id="stat-today">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Messages This Week</div>
+        <div class="value" id="stat-week">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Tokens This Week</div>
+        <div class="value" id="stat-tokens">—</div>
+      </div>
+    </div>
+
+    <!-- Students table -->
+    <div class="section">
+      <div class="section-header">
+        <h2>Students</h2>
+        <input class="search-input" id="student-search" placeholder="Search name or email…" oninput="filterStudents()"/>
+      </div>
+      <div class="table-wrap">
+        <table id="students-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>First Login</th>
+              <th>Messages</th>
+              <th>Last Active</th>
+            </tr>
+          </thead>
+          <tbody id="students-tbody">
+            <tr><td colspan="5" class="table-msg">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent messages -->
+    <div class="section">
+      <div class="section-header">
+        <h2>Recent Messages</h2>
+        <select class="search-input" id="msg-filter" onchange="loadMessages()">
+          <option value="">All students</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="messages-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Role</th>
+              <th>Message</th>
+              <th>Time</th>
+              <th>Tokens</th>
+            </tr>
+          </thead>
+          <tbody id="messages-tbody">
+            <tr><td colspan="5" class="table-msg">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /admin-body -->
+</div><!-- /dashboard -->
+
+<script>
+  // ── Boot: apply branding then try loading dashboard ───────────────────────
+  (async () => {
+    await applyConfig();
+    const ok = await tryLoadDashboard();
+    if (!ok) {
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+  })();
+
+  async function applyConfig() {
+    try {
+      const r = await fetch('/api/config');
+      if (!r.ok) return;
+      const cfg = await r.json();
+      const root = document.documentElement.style;
+      if (cfg.primary_color)   root.setProperty('--primary',     cfg.primary_color);
+      if (cfg.secondary_color) root.setProperty('--primary-mid', cfg.secondary_color);
+      if (cfg.app_name) {
+        document.title = cfg.app_name + ' Admin';
+        document.querySelectorAll('.app-name').forEach(el => el.textContent = cfg.app_name);
+      }
+      if (cfg.institution_name) {
+        document.querySelectorAll('.institution-name').forEach(el => el.textContent = cfg.institution_name);
+      }
+    } catch { /* use defaults */ }
+  }
+
+  async function tryLoadDashboard() {
+    const res = await fetch('/admin/api/stats');
+    if (!res.ok) return false;
+    const stats = await res.json();
+    showDashboard(stats);
+    return true;
+  }
+
+  function showDashboard(stats) {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('dashboard').classList.remove('hidden');
+    renderStats(stats);
+    loadStudents();
+    loadMessages();
+  }
+
+  // ── Login / logout ────────────────────────────────────────────────────────
+  document.getElementById('pwd-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  async function doLogin() {
+    const pwd = document.getElementById('pwd-input').value;
+    const err = document.getElementById('login-error');
+    err.classList.add('hidden');
+
+    const res = await fetch('/admin/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({password: pwd}),
+    });
+
+    if (res.ok) {
+      const stats = await (await fetch('/admin/api/stats')).json();
+      showDashboard(stats);
+    } else {
+      err.textContent = 'Incorrect password.';
+      err.classList.remove('hidden');
+    }
+  }
+
+  async function doLogout() {
+    await fetch('/admin/logout', {method: 'POST'});
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('pwd-input').value = '';
+  }
+
+  // ── Stats cards ───────────────────────────────────────────────────────────
+  function renderStats(s) {
+    document.getElementById('stat-students').textContent = s.total_students.toLocaleString();
+    document.getElementById('stat-today').textContent    = s.messages_today.toLocaleString();
+    document.getElementById('stat-week').textContent     = s.messages_week.toLocaleString();
+    document.getElementById('stat-tokens').textContent   = s.tokens_week.toLocaleString();
+  }
+
+  // ── Students ──────────────────────────────────────────────────────────────
+  let _students = [];
+
+  async function loadStudents() {
+    const res = await fetch('/admin/api/students');
+    _students = await res.json();
+
+    const sel = document.getElementById('msg-filter');
+    sel.innerHTML = '<option value="">All students</option>';
+    _students.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s.id;
+      o.textContent = s.name;
+      sel.appendChild(o);
+    });
+
+    renderStudents(_students);
+  }
+
+  function renderStudents(list) {
+    const tbody = document.getElementById('students-tbody');
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="table-msg">No students found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(s => `
+      <tr>
+        <td><strong>${esc(s.name)}</strong></td>
+        <td class="email">${esc(s.email)}</td>
+        <td class="ts">${fmtDate(s.created_at)}</td>
+        <td>${s.message_count}</td>
+        <td class="ts">${fmtDate(s.last_active)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function filterStudents() {
+    const q = document.getElementById('student-search').value.toLowerCase();
+    renderStudents(q ? _students.filter(s =>
+      s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)
+    ) : _students);
+  }
+
+  // ── Messages ──────────────────────────────────────────────────────────────
+  async function loadMessages() {
+    const studentId = document.getElementById('msg-filter').value;
+    const url = '/admin/api/messages?limit=50' + (studentId ? `&student_id=${studentId}` : '');
+    const res = await fetch(url);
+    const msgs = await res.json();
+
+    const tbody = document.getElementById('messages-tbody');
+    if (!msgs.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="table-msg">No messages found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = msgs.map(m => `
+      <tr>
+        <td><strong>${esc(m.student_name)}</strong></td>
+        <td><span class="badge badge-${m.role}">${m.role}</span></td>
+        <td class="msg-preview" title="${esc(m.message)}">${esc(m.message)}</td>
+        <td class="ts">${fmtDateTime(m.timestamp)}</td>
+        <td class="ts">${m.tokens ?? '—'}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('en-AU', {day:'2-digit', month:'short', year:'numeric'});
+  }
+
+  function fmtDateTime(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleString('en-AU', {
+      day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit',
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 42" width="180" height="42">
+  <!-- Replace this placeholder with your institution's logo (banner format) -->
+  <rect width="180" height="42" rx="7" fill="rgba(255,255,255,0.18)"/>
+  <text x="90" y="27" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">StudentHelper</text>
+</svg>

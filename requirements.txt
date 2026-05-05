@@ -1,0 +1,9 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+sqlalchemy==2.0.35
+msal==1.31.0
+openai>=2.0.0
+python-dotenv==1.0.1
+itsdangerous==2.2.0
+pywebview>=4.4
+pyinstaller>=6.0
